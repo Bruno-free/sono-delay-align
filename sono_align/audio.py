@@ -1,0 +1,69 @@
+import time
+
+import numpy as np
+
+
+def _sd():
+    try:
+        import sounddevice as sd
+    except ImportError as exc:
+        raise RuntimeError(
+            "Le module 'sounddevice' est requis : pip install -r requirements.txt"
+        ) from exc
+    return sd
+
+
+def list_devices() -> None:
+    sd = _sd()
+    for index, device in enumerate(sd.query_devices()):
+        print(
+            f"[{index}] {device['name']} "
+            f"(entrées : {device['max_input_channels']}, sorties : {device['max_output_channels']})"
+        )
+
+
+def measure(playback: np.ndarray, fs: int, input_device, output_device,
+            output_channel: int, input_channel: int = 1) -> np.ndarray:
+    """Joue le signal sur un canal de sortie et enregistre le micro en duplex."""
+    sd = _sd()
+    out_info = sd.query_devices(output_device)
+    in_info = sd.query_devices(input_device)
+    n_out = int(out_info["max_output_channels"])
+    n_in = int(in_info["max_input_channels"])
+    if not 1 <= output_channel <= n_out:
+        raise ValueError(f"Canal de sortie {output_channel} inexistant (max {n_out}).")
+    if not 1 <= input_channel <= n_in:
+        raise ValueError(f"Canal d'entrée {input_channel} inexistant (max {n_in}).")
+    play = np.zeros((len(playback), n_out), dtype=np.float32)
+    play[:, output_channel - 1] = playback
+    total = len(play) + int(0.2 * fs)
+    recorded = np.zeros((total, n_in), dtype=np.float32)
+    state = {"pos": 0}
+
+    def callback(outdata, indata, frames, time_info, status):
+        pos = state["pos"]
+        outdata.fill(0)
+        n = min(frames, len(play) - pos)
+        if n > 0:
+            outdata[:n] = play[pos:pos + n]
+        end = min(pos + frames, total)
+        if end > pos:
+            recorded[pos:end] = indata[:end - pos]
+        state["pos"] = pos + frames
+
+    deadline = time.monotonic() + 3.0 * total / fs + 10.0
+    with sd.Stream(device=(input_device, output_device), samplerate=fs,
+                   channels=(n_in, n_out), dtype="float32",
+                   blocksize=2048, callback=callback):
+        while state["pos"] < total:
+            if time.monotonic() > deadline:
+                raise RuntimeError("Capture audio interrompue (délai dépassé).")
+            sd.sleep(50)
+    return recorded[:, input_channel - 1].astype(np.float64)
+
+
+def peak_dbfs(signal: np.ndarray) -> float:
+    peak = float(np.max(np.abs(signal)))
+    if peak <= 0:
+        return -120.0
+    return 20.0 * np.log10(peak)
