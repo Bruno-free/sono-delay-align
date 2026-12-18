@@ -35,19 +35,24 @@ def list_devices() -> None:
 
 
 def measure(playback: np.ndarray, fs: int, input_device, output_device,
-            output_channel: int, input_channel: int = 1) -> np.ndarray:
-    """Joue le signal sur un canal de sortie et enregistre le micro en duplex."""
+            output_channel: int | tuple[int, ...], input_channel: int = 1) -> np.ndarray:
+    """Joue le signal sur un ou plusieurs canaux et enregistre le micro en duplex."""
     sd = _sd()
     out_info = sd.query_devices(output_device)
     in_info = sd.query_devices(input_device)
     n_out = int(out_info["max_output_channels"])
     n_in = int(in_info["max_input_channels"])
-    if not 1 <= output_channel <= n_out:
-        raise ValueError(f"Canal de sortie {output_channel} inexistant (max {n_out}).")
+    channels = (output_channel,) if isinstance(output_channel, int) else tuple(output_channel)
+    if not channels or len(set(channels)) != len(channels):
+        raise ValueError("La liste des canaux de sortie est vide ou contient des doublons.")
+    for channel in channels:
+        if not 1 <= channel <= n_out:
+            raise ValueError(f"Canal de sortie {channel} inexistant (max {n_out}).")
     if not 1 <= input_channel <= n_in:
         raise ValueError(f"Canal d'entrée {input_channel} inexistant (max {n_in}).")
     play = np.zeros((len(playback), n_out), dtype=np.float32)
-    play[:, output_channel - 1] = playback
+    for channel in channels:
+        play[:, channel - 1] = playback
     total = len(play) + int(0.2 * fs)
     recorded = np.zeros((total, n_in), dtype=np.float32)
     state = {"pos": 0}

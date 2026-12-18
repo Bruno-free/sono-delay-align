@@ -74,3 +74,26 @@ def test_signal_silencieux_leve_erreur():
     cfg = make_cfg()
     with pytest.raises(ValueError):
         dsp.arrival_time(np.zeros(FS), FS)
+
+
+def test_comparaison_polarite_detecte_annulation():
+    cfg = make_cfg()
+    top = delayed_pulse(0.05, 60.0, 120.0)
+    sub = 0.8 * delayed_pulse(0.05, 60.0, 120.0)
+    constructive = top + sub
+    destructive = top - sub
+    normal = analysis.compare_polarity(constructive, destructive, cfg)
+    assert normal.recommended_polarity == "normal"
+    assert normal.confident
+    assert normal.difference_db > 3.0
+    inverted = analysis.compare_polarity(destructive, constructive, cfg)
+    assert inverted.recommended_polarity == "invert"
+    assert inverted.confident
+
+
+def test_comparaison_polarite_ecart_non_concluant():
+    cfg = make_cfg()
+    ir = delayed_pulse(0.05, 60.0, 120.0)
+    result = analysis.compare_polarity(ir, ir.copy(), cfg)
+    assert not result.confident
+    assert result.difference_db == pytest.approx(0.0)

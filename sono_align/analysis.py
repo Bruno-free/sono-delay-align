@@ -20,6 +20,18 @@ class DelayResult:
         return asdict(self)
 
 
+@dataclass
+class PolarityResult:
+    normal_level_db: float
+    invert_level_db: float
+    difference_db: float
+    recommended_polarity: str
+    confident: bool
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
 def _wrap_degrees(value: float) -> float:
     return (value + 180.0) % 360.0 - 180.0
 
@@ -57,6 +69,34 @@ def estimate_delay(ir_top: np.ndarray, ir_sub: np.ndarray, cfg: Config) -> Delay
         quality=quality,
         phase_before_deg=phase_before,
         phase_after_deg=phase_after,
+    )
+
+
+def _relative_band_level_db(ir: np.ndarray, cfg: Config) -> float:
+    fs = cfg.sample_rate
+    band = dsp.bandpass(ir, fs, cfg.band_low, cfg.band_high)
+    window = max(1, int(0.002 * fs))
+    envelope = np.sqrt(np.convolve(band ** 2, np.ones(window) / window, mode="same"))
+    peak = int(np.argmax(envelope))
+    start = max(0, peak - int(0.010 * fs))
+    end = min(len(band), peak + int(0.250 * fs))
+    segment = band[start:end]
+    rms = float(np.sqrt(np.mean(segment ** 2)))
+    return 20.0 * np.log10(max(rms, 1e-12))
+
+
+def compare_polarity(ir_normal: np.ndarray, ir_invert: np.ndarray, cfg: Config) -> PolarityResult:
+    """Compare deux mesures combinées pour détecter une annulation de polarité."""
+    normal_level = _relative_band_level_db(ir_normal, cfg)
+    invert_level = _relative_band_level_db(ir_invert, cfg)
+    difference = abs(normal_level - invert_level)
+    recommendation = "normal" if normal_level >= invert_level else "invert"
+    return PolarityResult(
+        normal_level_db=normal_level,
+        invert_level_db=invert_level,
+        difference_db=difference,
+        recommended_polarity=recommendation,
+        confident=difference >= 1.0,
     )
 
 

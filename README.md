@@ -76,7 +76,31 @@ py main.py
    proche de 0 ms et la phase après correction proche de 0°.
 
 Un fichier `rapport_alignement.json` est enregistré dans le dossier du programme après
-chaque calcul.
+chaque calcul. Les délais sont affichés avec deux décimales, compatibles avec le réglage
+au **0,01 ms** des DSP CVR.
+
+### Vérification de polarité des SUB
+
+Le bouton **« 4. Vérifier la polarité des SUB… »** ouvre un assistant qui compare deux
+mesures combinées : **Normal (0°)** puis **Invert (180°)**. Il ne faut ni déplacer le micro,
+ni changer le délai ou le gain entre ces deux mesures.
+
+Deux tests sont disponibles :
+
+- **Tête + SUB du côté** : allumer les têtes et le SUB du côté choisi. Commencer avec le
+  SUB en **Normal**, mesurer, passer ce SUB sur **Invert**, puis mesurer à nouveau.
+- **SUB gauche + SUB droit** : éteindre les têtes et allumer les deux SUB. Commencer avec
+  les deux en **Normal**, mesurer, passer **uniquement le SUB droit** sur **Invert**, puis
+  mesurer à nouveau. Le sweep est alors envoyé simultanément sur les sorties L et R.
+
+Le programme compare le niveau relatif dans la bande du croisement. Le réglage qui produit
+le niveau le plus élevé est recommandé, car une opposition de phase provoque une annulation.
+Si l’écart est inférieur à **1 dB**, le résultat est indiqué comme **non concluant** plutôt
+que de donner une fausse certitude. Après tout changement de polarité, refaire les mesures
+têtes/SUB et le calcul du délai. Répéter le test à plusieurs positions dans la salle.
+
+Les filtres FIR des DSP ne sont pas utilisés par cette version : le contrôle porte sur la
+polarité et le délai, pas encore sur une correction de phase par FIR.
 
 ### Mode terminal
 
@@ -105,7 +129,7 @@ la calibration corrige surtout le niveau en fréquence.
    de période (à 90 Hz, une période dure environ 11 ms).
 5. Conversion du délai en **ms**, **cm** et **échantillons** (48/96 kHz) pour le DSP.
 
-## Limites connues (prototype v0.2)
+## Limites connues (prototype v0.3)
 
 - Le cœur de calcul est **validé par tests sur signaux synthétiques** (délais retrouvés à
   ±0,2 ms près, avec filtres et bruit). **L'interface graphique et la capture audio doivent
@@ -118,6 +142,9 @@ la calibration corrige surtout le niveau en fréquence.
   vérifier le branchement, le niveau, et une éventuelle **inversion de polarité** sur une voie.
 - Les réflexions de la salle peuvent perturber la mesure : viser un niveau de sweep bien
   au-dessus du bruit ambiant et éviter les positions contre un mur.
+- Le test de polarité compare deux mesures au **même point d’écoute**. Il détecte une
+  annulation dans la bande analysée, mais ne garantit pas une phase correcte dans toute
+  la salle ni à toutes les fréquences.
 
 ## Tests
 
@@ -131,9 +158,11 @@ py -m pytest tests/
 - `DEMARRER.bat` : installation automatique si nécessaire et lancement par double-clic
 - `main.py` : point d'entrée graphique par défaut, mode terminal avec `--terminal`
 - `gui.py` : interface graphique Tkinter et déroulé des mesures
+- `polarity_gui.py` : assistant de comparaison Normal/Invert pour les SUB
+- `sono_align/capture.py` : capture et déconvolution communes aux deux interfaces
 - `sono_align/sweep.py` : génération du sweep et déconvolution
 - `sono_align/dsp.py` : filtrage, détection du son direct, corrélation croisée, phase
-- `sono_align/analysis.py` : calcul du délai à appliquer et mise en forme du résultat
-- `sono_align/audio.py` : périphériques et lecture/enregistrement duplex via le CQ-20B
+- `sono_align/analysis.py` : calcul du délai, comparaison de polarité et résultats
+- `sono_align/audio.py` : périphériques et lecture/enregistrement duplex sur une ou plusieurs sorties
 - `sono_align/calibration.py` : correction optionnelle de la réponse du micro
-- `tests/` : tests du calcul sur signaux synthétiques
+- `tests/` : tests du calcul et de la capture sur signaux synthétiques

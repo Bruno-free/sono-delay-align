@@ -5,9 +5,9 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from sono_align import analysis, audio, calibration
+from sono_align import analysis, audio
+from sono_align.capture import capture_ir
 from sono_align.config import Config
-from sono_align.sweep import deconvolve, log_sweep, playback_signal
 
 SIDES = {"Gauche (L)": "L", "Droit (R)": "R"}
 SIDE_NAMES = {"L": "gauche", "R": "droit"}
@@ -23,6 +23,7 @@ class AlignApp:
         self.events = queue.Queue()
         self.measurements = {"L": {}, "R": {}}
         self.results = {}
+        self.polarity_window = None
         self.busy = False
         self.active_signature = None
         self.active_config = Config()
@@ -164,8 +165,13 @@ class AlignApp:
             result, textvariable=self.result_details_var, wraplength=740,
             justify="left", font=("Segoe UI", 10)
         ).grid(row=1, column=0, sticky="w", pady=(8, 0))
+        self.polarity_button = ttk.Button(
+            container, text="4. Vérifier la polarité des SUB…",
+            command=self.open_polarity_window
+        )
+        self.polarity_button.grid(row=5, column=0, sticky="ew", pady=(12, 0))
         ttk.Label(container, textvariable=self.status_var, style="Status.TLabel").grid(
-            row=5, column=0, sticky="w", pady=(12, 0)
+            row=6, column=0, sticky="w", pady=(12, 0)
         )
 
     def _toggle_advanced(self) -> None:
@@ -269,6 +275,24 @@ class AlignApp:
         self.active_config = cfg
         return cfg, input_device, output_device, input_channel, left_channel, right_channel
 
+    def open_polarity_window(self) -> None:
+        if self.busy:
+            messagebox.showinfo(
+                "Mesure en cours",
+                "Attendez la fin de la mesure avant d’ouvrir le test de polarité.",
+            )
+            return
+        if self.polarity_window is not None:
+            try:
+                if self.polarity_window.window.winfo_exists():
+                    self.polarity_window.window.lift()
+                    self.polarity_window.window.grab_set()
+                    return
+            except tk.TclError:
+                self.polarity_window = None
+        from polarity_gui import PolarityWindow
+        PolarityWindow(self)
+
     def start_measurement(self, kind: str) -> None:
         if self.busy:
             return
@@ -304,20 +328,7 @@ class AlignApp:
         side = job["side"]
         kind = job["kind"]
         try:
-            cfg = job["cfg"]
-            cal = None
-            if job["calibration_path"]:
-                cal = calibration.load_calibration(job["calibration_path"])
-            playback = playback_signal(cfg)
-            sweep = log_sweep(cfg)
-            recorded = audio.measure(
-                playback, cfg.sample_rate, job["input_device"], job["output_device"],
-                job["output_channel"], job["input_channel"],
-            )
-            level = audio.peak_dbfs(recorded)
-            if cal is not None:
-                recorded = calibration.apply_mic_correction(recorded, cfg.sample_rate, cal)
-            ir = deconvolve(recorded, sweep, cfg)
+            ir, level = capture_ir(job)
             self.events.put(("done", side, kind, ir, level))
         except Exception as exc:
             self.events.put(("error", side, kind, str(exc)))
@@ -328,8 +339,12 @@ class AlignApp:
                 event = self.events.get_nowait()
                 if event[0] == "done":
                     self._measurement_done(*event[1:])
-                else:
+                elif event[0] == "error":
                     self._measurement_error(*event[1:])
+                elif event[0] == "polarity_done":
+                    event[1]._measurement_done(*event[2:])
+                elif event[0] == "polarity_error":
+                    event[1]._measurement_error(*event[2:])
         except queue.Empty:
             pass
         try:
@@ -444,8 +459,10 @@ class AlignApp:
             self.top_button.configure(state="disabled")
             self.sub_button.configure(state="disabled")
             self.calculate_button.configure(state="disabled")
+            self.polarity_button.configure(state="disabled")
             self.side_combo.configure(state="disabled")
             return
+        self.polarity_button.configure(state="normal")
         self.side_combo.configure(state="readonly")
         side = self._side()
         data = self.measurements[side]
