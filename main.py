@@ -1,4 +1,5 @@
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -36,7 +37,7 @@ def run_measurement(cfg: Config, playback: np.ndarray, sweep: np.ndarray,
     return deconvolve(recorded, sweep, cfg)
 
 
-def main() -> None:
+def terminal_main() -> None:
     print("=== Alignement temporel têtes + SUB ===")
     print("Mesure acoustique par sweep, calcul du délai au point de croisement.\n")
 
@@ -83,6 +84,14 @@ def main() -> None:
     print(f"\nRapport enregistré : {report_path.resolve()}")
     print("Reportez les délais dans vos DSP, puis relancez le programme :")
     print("le délai restant doit être proche de 0 ms et la phase après correction proche de 0°.")
+
+
+def main() -> None:
+    if "--terminal" in sys.argv[1:]:
+        terminal_main()
+    else:
+        from gui import main as gui_main
+        gui_main()
 
 
 if __name__ == "__main__":

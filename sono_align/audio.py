@@ -13,11 +13,23 @@ def _sd():
     return sd
 
 
-def list_devices() -> None:
+def get_devices() -> list[dict]:
     sd = _sd()
+    devices = []
     for index, device in enumerate(sd.query_devices()):
+        devices.append({
+            "index": index,
+            "name": device["name"],
+            "max_input_channels": int(device["max_input_channels"]),
+            "max_output_channels": int(device["max_output_channels"]),
+        })
+    return devices
+
+
+def list_devices() -> None:
+    for device in get_devices():
         print(
-            f"[{index}] {device['name']} "
+            f"[{device['index']}] {device['name']} "
             f"(entrées : {device['max_input_channels']}, sorties : {device['max_output_channels']})"
         )
 
