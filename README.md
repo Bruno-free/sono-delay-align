@@ -13,6 +13,17 @@ Conçu pour la configuration suivante :
 - **Diffusion** : têtes RCF ART 912-A + SUB sur ampli avec DSP (délai réglable)
 - **Ordinateur** : Windows 10/11
 
+## Aperçu du montage Raspberry proposé
+
+Ce mockup montre l’encombrement et les connexions envisagés pour un boîtier de mesure
+autonome sur secteur. Le Raspberry Pi peut être placé derrière l’écran avec un support
+adapté, ou dans un boîtier ventilé à côté. **La compatibilité USB du CQ-20B sous
+Raspberry Pi OS reste à valider.**
+
+![Mockup du set Raspberry Pi, face et arrière](docs/raspberry-pi-mockup.png)
+
+[Version vectorielle du mockup](docs/raspberry-pi-mockup.svg)
+
 ## Récupérer le programme (sans Git)
 
 1. Sur la page du dépôt ou de la branche contenant le programme, cliquer sur le bouton

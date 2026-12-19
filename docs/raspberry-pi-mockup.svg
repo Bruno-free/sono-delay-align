@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <rect width="1600" height="1000" fill="#f4f7fb"/>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; }
+    .panel { fill: #ffffff; stroke: #d5dde5; stroke-width: 2; }
+    .panel-title { font-size: 23px; font-weight: bold; fill: #17324d; }
+    .label { font-size: 18px; fill: #455a64; }
+    .small { font-size: 16px; fill: #607d8b; }
+    .button { fill: #e8eef5; stroke: #b0bec5; stroke-width: 2; }
+    .button-text { font-size: 20px; font-weight: bold; fill: #17324d; text-anchor: middle; }
+  </style>
+
+  <text x="70" y="75" font-size="38" font-weight="bold" fill="#17324d">À quoi ressemblera le set Raspberry ?</text>
+  <text x="70" y="115" font-size="20" fill="#5d6d7e">Prototype sur secteur — écran tactile 7&quot; + Raspberry Pi 4 + CQ-20B</text>
+  <rect x="1190" y="48" width="340" height="46" rx="23" fill="#e8eef5"/>
+  <text x="1360" y="78" font-size="17" font-weight="bold" fill="#455a64" text-anchor="middle">MOCKUP DE PRINCIPE</text>
+
+  <rect class="panel" x="60" y="160" width="720" height="740" rx="18"/>
+  <rect class="panel" x="820" y="160" width="720" height="740" rx="18"/>
+  <text class="panel-title" x="100" y="210">FACE — pendant la mesure</text>
+  <text class="panel-title" x="860" y="210">ARRIÈRE — boîtier et câbles</text>
+
+  <rect x="270" y="800" width="300" height="26" rx="13" fill="#607d8b"/>
+  <rect x="405" y="770" width="30" height="30" fill="#78909c"/>
+  <rect x="170" y="260" width="500" height="370" rx="26" fill="#263238"/>
+  <rect x="190" y="280" width="460" height="330" rx="8" fill="#f8fafc"/>
+  <text x="420" y="322" font-size="25" font-weight="bold" fill="#17324d" text-anchor="middle">Alignement têtes + SUB</text>
+
+  <rect class="button" x="230" y="350" width="380" height="52" rx="8"/>
+  <text class="button-text" x="420" y="384">1. Mesurer les têtes</text>
+  <rect class="button" x="230" y="420" width="380" height="52" rx="8"/>
+  <text class="button-text" x="420" y="454">2. Mesurer les SUB</text>
+  <rect class="button" x="230" y="490" width="380" height="52" rx="8"/>
+  <text class="button-text" x="420" y="524">3. Calculer le délai</text>
+  <rect x="230" y="560" width="380" height="40" rx="6" fill="#e3f2fd"/>
+  <text x="420" y="587" font-size="18" font-weight="bold" fill="#005a9e" text-anchor="middle">Retarder les SUB de 2,30 ms</text>
+
+  <text class="label" x="420" y="665" text-anchor="middle">Écran tactile 7 pouces en paysage</text>
+  <text class="small" x="420" y="710" text-anchor="middle">Largeur de l’écran : environ 20 cm</text>
+  <text class="small" x="420" y="740" text-anchor="middle">Posé sur un petit support de bureau</text>
+
+  <rect x="900" y="260" width="500" height="330" rx="26" fill="#90a4ae" stroke="#607d8b" stroke-width="3"/>
+  <rect x="920" y="280" width="460" height="290" rx="12" fill="#b0bec5"/>
+  <text x="1150" y="325" font-size="20" font-weight="bold" fill="#37474f" text-anchor="middle">Dos de l’écran</text>
+
+  <path d="M 980 355 L 1080 385" stroke="#ffb300" stroke-width="7" fill="none"/>
+  <text x="915" y="350" class="small">nappe écran</text>
+
+  <rect x="1030" y="370" width="280" height="160" rx="18" fill="#37474f"/>
+  <circle cx="1100" cy="450" r="45" fill="#263238" stroke="#78909c" stroke-width="3"/>
+  <circle cx="1100" cy="450" r="12" fill="#90a4ae"/>
+  <path d="M1100 405 L1100 438 M1100 462 L1100 495 M1055 450 L1088 450 M1112 450 L1145 450" stroke="#78909c" stroke-width="8"/>
+  <text x="1170" y="430" font-size="20" font-weight="bold" fill="#ffffff">Raspberry Pi 4</text>
+  <text x="1170" y="460" font-size="16" fill="#cfd8dc">boîtier ventilé</text>
+  <text x="1170" y="490" font-size="14" fill="#cfd8dc">ou boîtier séparé</text>
+
+  <path d="M 1170 530 L 1170 650 L 1450 650" stroke="#ef5350" stroke-width="7" fill="none"/>
+  <text x="1270" y="630" font-size="17" fill="#c62828" text-anchor="middle">USB-C secteur</text>
+  <path d="M 1310 450 L 1510 450" stroke="#42a5f5" stroke-width="7" fill="none"/>
+  <text x="1410" y="420" font-size="17" font-weight="bold" fill="#1565c0" text-anchor="middle">USB-B</text>
+  <text x="1410" y="485" font-size="16" fill="#1565c0" text-anchor="middle">vers CQ-20B</text>
+
+  <rect x="900" y="700" width="580" height="110" rx="12" fill="#fff8e1" stroke="#ffb300" stroke-width="2"/>
+  <text x="930" y="742" font-size="18" fill="#5d4300">L’ECM8000 se branche sur le CQ-20B,</text>
+  <text x="930" y="775" font-size="18" fill="#5d4300">pas sur le Raspberry Pi.</text>
+  <text class="small" x="900" y="850">Le Pi peut être fixé derrière l’écran avec un support adapté,</text>
+  <text class="small" x="900" y="878">ou placé dans son boîtier ventilé juste à côté.</text>
+
+  <text x="70" y="955" font-size="21" font-weight="bold" fill="#17324d">Prototype sur secteur — pas de batterie ni d’interface audio 48 V séparée.</text>
+</svg>
