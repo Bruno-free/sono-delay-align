@@ -1,6 +1,5 @@
 import json
 import queue
-import threading
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
@@ -210,10 +209,7 @@ class AlignApp:
         labels = [self._device_label(device) for device in devices]
         mapping = {label: device["index"] for label, device in zip(labels, devices)}
         combo.configure(values=labels)
-        cq_devices = [
-            device for device in devices
-            if "cq20b" in device["name"].lower().replace("-", "").replace(" ", "")
-        ]
+        cq_devices = [device for device in devices if audio.is_cq_device(device)]
         candidates = cq_devices or devices
         default_device = (
             max(candidates, key=lambda device: audio.device_sort_key(device, channel_key))
@@ -333,9 +329,10 @@ class AlignApp:
             f"Mesure des {label} en cours… Ne changez rien pendant environ 5 secondes."
         )
         self.status_var.set("Le sweep est joué et le micro enregistre.")
-        threading.Thread(target=self._measurement_worker, args=(job,), daemon=True).start()
+        self.root.update_idletasks()
+        self._run_measurement(job)
 
-    def _measurement_worker(self, job: dict) -> None:
+    def _run_measurement(self, job: dict) -> None:
         side = job["side"]
         kind = job["kind"]
         try:

@@ -95,3 +95,9 @@ def test_device_sort_key_privilegie_asio_a_canaux_egaux():
 
     assert max([mme, asio], key=key) is asio
     assert max([mme, asio_stereo], key=key) is mme
+
+
+def test_is_cq_device_reconnait_le_pilote_asio():
+    assert audio.is_cq_device({"name": "CQ ASIO Driver"})
+    assert audio.is_cq_device({"name": "Interface audionumérique (CQ20B)"})
+    assert not audio.is_cq_device({"name": "Realtek ASIO"})

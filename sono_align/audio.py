@@ -17,6 +17,11 @@ def device_sort_key(device: dict, channel_key: str) -> tuple[int, bool]:
     return device[channel_key], device["hostapi"].lower() == "asio"
 
 
+def is_cq_device(device: dict) -> bool:
+    name = device["name"].lower().replace("-", "").replace(" ", "")
+    return "cq20b" in name or "cqasio" in name
+
+
 def _sd():
     try:
         import sounddevice as sd

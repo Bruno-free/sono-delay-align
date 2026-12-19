@@ -1,4 +1,3 @@
-import threading
 import tkinter as tk
 from tkinter import messagebox, ttk
 
@@ -172,9 +171,10 @@ class PolarityWindow:
             f"Mesure en {label} en cours… Ne changez rien pendant environ 5 secondes."
         )
         self.status_var.set("Le sweep est joué et le micro enregistre.")
-        threading.Thread(target=self._worker, args=(job, key, slot), daemon=True).start()
+        self.app.root.update_idletasks()
+        self._run_measurement(job, key, slot)
 
-    def _worker(self, job: dict, key: tuple, slot: str) -> None:
+    def _run_measurement(self, job: dict, key: tuple, slot: str) -> None:
         try:
             ir, level = capture_ir(job)
             self.app.events.put(("polarity_done", self, key, slot, ir, level))

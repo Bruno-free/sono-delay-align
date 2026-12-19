@@ -79,6 +79,8 @@ py main.py
 4. Placer le micro **au point d'écoute**, à hauteur d'oreille, loin des murs si possible.
 5. **Éteindre les SUB** et laisser les têtes allumées, puis cliquer sur
    **« 1. Mesurer les têtes »**. Attendre environ 5 secondes sans changer les réglages.
+   Avec ASIO sous Windows, la fenêtre peut rester figée pendant cette mesure : c'est normal,
+   il ne faut pas la fermer.
 6. **Éteindre les têtes et allumer les SUB**, puis cliquer sur **« 2. Mesurer les SUB »**.
 7. Cliquer sur **« 3. Calculer le délai »**. Le résultat s'affiche clairement, par exemple :
 
