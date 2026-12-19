@@ -138,6 +138,29 @@ Cette comparaison utilise la bande **300 Hz–5 kHz** et affiche la phase à **1
 têtes. Après avoir appliqué le délai indiqué dans le DSP, refaire les deux mesures pour vérifier
 que l’écart restant est proche de zéro. Ce réglage peut précéder le calage commun de SUB mono.
 
+### Assistant optionnel « 4 enceintes »
+
+Le bouton **« 6. Assistant 4 enceintes… »** ouvre un protocole indépendant, sans modifier le
+calage tête + SUB ni la comparaison des têtes. Il guide quatre mesures dans l'ordre :
+
+1. **Tête gauche** avec la **Sortie L** ;
+2. **Tête droite** avec la **Sortie R** ;
+3. **SUB gauche** avec la **Sortie L** ;
+4. **SUB droit** avec la **Sortie R**.
+
+Une seule enceinte doit jouer à la fois. Avec des SUB recevant le même signal mono, couper
+physiquement celui qui n'est pas mesuré. Le routage de la console doit permettre à chaque sortie
+L/R de faire jouer l'enceinte indiquée.
+
+Le bouton **« 5. Calculer tous les délais »** de l'assistant prend automatiquement **l'enceinte
+dont le son direct arrive en dernier** comme référence à **0 ms**. Il affiche ensuite un délai
+positif pour chaque autre enceinte. Après avoir reporté ces valeurs dans les DSP indépendants,
+cliquer sur **« Nouvelle série de mesures »** pour vérifier que les écarts restants sont proches
+de zéro.
+
+Ce calcul aligne les temps d'arrivée au point de mesure. Le mode tête + SUB reste disponible pour
+affiner et vérifier la phase à la fréquence de croisement.
+
 ### Mode terminal
 
 L'ancienne interface reste disponible pour le diagnostic :
@@ -195,10 +218,11 @@ py -m pytest tests/
 - `main.py` : point d'entrée graphique par défaut, mode terminal avec `--terminal`
 - `gui.py` : interface graphique Tkinter et déroulé des mesures
 - `polarity_gui.py` : assistant de comparaison Normal/Invert pour les SUB
-- `sono_align/capture.py` : capture et déconvolution communes aux deux interfaces
+- `speaker_gui.py` : assistant optionnel de mesure et de délai pour quatre enceintes
+- `sono_align/capture.py` : capture et déconvolution communes aux interfaces
 - `sono_align/sweep.py` : génération du sweep et déconvolution
 - `sono_align/dsp.py` : filtrage, détection du son direct, corrélation croisée, phase
-- `sono_align/analysis.py` : calcul du délai, comparaison de polarité et résultats
+- `sono_align/analysis.py` : calcul des délais, comparaisons et alignement multi-enceintes
 - `sono_align/audio.py` : périphériques et lecture/enregistrement duplex sur une ou plusieurs sorties
 - `sono_align/calibration.py` : correction optionnelle de la réponse du micro
 - `tests/` : tests du calcul et de la capture sur signaux synthétiques

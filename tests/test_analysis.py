@@ -74,6 +74,38 @@ def test_comparaison_tetes_designe_celle_a_retarder(delta_ms, expected_path):
     assert result.quality > 0.9
 
 
+def test_alignement_multi_enceintes_calcule_tous_les_delais():
+    cfg = make_cfg()
+    measurements = {
+        "Tête gauche": delayed_pulse(0.05000, cfg.top_band_low, cfg.top_band_high),
+        "Tête droite": delayed_pulse(0.05583, cfg.top_band_low, cfg.top_band_high),
+        "SUB gauche": delayed_pulse(0.05200, cfg.top_band_low, cfg.top_band_high),
+        "SUB droit": delayed_pulse(0.05400, cfg.top_band_low, cfg.top_band_high),
+    }
+    result = analysis.align_speakers(measurements, cfg)
+    delays = {speaker.name: speaker.delay_ms for speaker in result.speakers}
+    assert result.reference == "Tête droite"
+    assert delays["Tête gauche"] == pytest.approx(5.83, abs=0.2)
+    assert delays["Tête droite"] == pytest.approx(0.0, abs=0.001)
+    assert delays["SUB gauche"] == pytest.approx(3.83, abs=0.2)
+    assert delays["SUB droit"] == pytest.approx(1.83, abs=0.2)
+    assert [speaker.name for speaker in result.speakers] == list(measurements)
+    assert all(speaker.delay_ms >= 0.0 for speaker in result.speakers)
+
+
+def test_alignement_multi_enceintes_exige_plusieurs_mesures():
+    cfg = make_cfg()
+    with pytest.raises(ValueError, match="Au moins deux"):
+        analysis.align_speakers({"Tête gauche": np.zeros(FS)}, cfg)
+
+
+def test_alignement_multi_enceintes_deja_alignes():
+    cfg = make_cfg()
+    ir = delayed_pulse(0.05, cfg.top_band_low, cfg.top_band_high)
+    result = analysis.align_speakers({"Tête gauche": ir, "Tête droite": ir.copy()}, cfg)
+    assert all(speaker.delay_ms == pytest.approx(0.0, abs=0.001) for speaker in result.speakers)
+
+
 def test_delai_avec_filtres_reels_et_bruit():
     cfg = make_cfg()
     rng = np.random.default_rng(42)

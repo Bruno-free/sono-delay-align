@@ -32,6 +32,26 @@ class PolarityResult:
         return asdict(self)
 
 
+@dataclass
+class SpeakerDelay:
+    name: str
+    arrival_ms: float
+    delay_ms: float
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+@dataclass
+class MultiSpeakerResult:
+    reference: str
+    target_arrival_ms: float
+    speakers: list[SpeakerDelay]
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
 def _wrap_degrees(value: float) -> float:
     return (value + 180.0) % 360.0 - 180.0
 
@@ -88,6 +108,31 @@ def compare_tops(ir_left: np.ndarray, ir_right: np.ndarray, cfg: Config) -> Dela
     return _estimate_between(
         ir_left, ir_right, cfg, "tête gauche", "tête droite",
         cfg.top_band_low, cfg.top_band_high, cfg.top_phase_frequency, 0.020,
+    )
+
+
+def align_speakers(measurements: dict[str, np.ndarray], cfg: Config) -> MultiSpeakerResult:
+    """Calcule des délais positifs en prenant la dernière arrivée comme référence."""
+    if len(measurements) < 2:
+        raise ValueError("Au moins deux enceintes doivent être mesurées.")
+    arrivals = {
+        name: dsp.arrival_time(ir, cfg.sample_rate)
+        for name, ir in measurements.items()
+    }
+    reference = max(arrivals, key=arrivals.get)
+    target = max(arrivals.values())
+    speakers = [
+        SpeakerDelay(
+            name=name,
+            arrival_ms=arrivals[name] * 1000.0,
+            delay_ms=max(0.0, target - arrivals[name]) * 1000.0,
+        )
+        for name in measurements
+    ]
+    return MultiSpeakerResult(
+        reference=reference,
+        target_arrival_ms=target * 1000.0,
+        speakers=speakers,
     )
 
 

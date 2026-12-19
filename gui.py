@@ -23,6 +23,7 @@ class AlignApp:
         self.measurements = {"L": {}, "R": {}}
         self.results = {}
         self.polarity_window = None
+        self.speaker_window = None
         self.busy = False
         self.active_signature = None
         self.active_config = Config()
@@ -174,8 +175,13 @@ class AlignApp:
             command=self.compare_tops
         )
         self.compare_tops_button.grid(row=6, column=0, sticky="ew", pady=(8, 0))
+        self.speaker_button = ttk.Button(
+            container, text="6. Assistant 4 enceintes…",
+            command=self.open_speaker_window
+        )
+        self.speaker_button.grid(row=7, column=0, sticky="ew", pady=(8, 0))
         ttk.Label(container, textvariable=self.status_var, style="Status.TLabel").grid(
-            row=7, column=0, sticky="w", pady=(12, 0)
+            row=8, column=0, sticky="w", pady=(12, 0)
         )
 
     def _toggle_advanced(self) -> None:
@@ -304,6 +310,24 @@ class AlignApp:
                 self.polarity_window = None
         from polarity_gui import PolarityWindow
         PolarityWindow(self)
+
+    def open_speaker_window(self) -> None:
+        if self.busy:
+            messagebox.showinfo(
+                "Mesure en cours",
+                "Attendez la fin de la mesure avant d’ouvrir l’assistant 4 enceintes.",
+            )
+            return
+        if self.speaker_window is not None:
+            try:
+                if self.speaker_window.window.winfo_exists():
+                    self.speaker_window.window.lift()
+                    self.speaker_window.window.grab_set()
+                    return
+            except tk.TclError:
+                self.speaker_window = None
+        from speaker_gui import SpeakerWindow
+        SpeakerWindow(self)
 
     def start_measurement(self, kind: str) -> None:
         if self.busy:
@@ -516,10 +540,12 @@ class AlignApp:
             self.calculate_button.configure(state="disabled")
             self.polarity_button.configure(state="disabled")
             self.compare_tops_button.configure(state="disabled")
+            self.speaker_button.configure(state="disabled")
             self.side_combo.configure(state="disabled")
             return
         self.polarity_button.configure(state="normal")
         self.compare_tops_button.configure(state="normal")
+        self.speaker_button.configure(state="normal")
         self.side_combo.configure(state="readonly")
         side = self._side()
         data = self.measurements[side]
