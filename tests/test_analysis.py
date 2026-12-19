@@ -22,6 +22,15 @@ def delayed_pulse(delay_s: float, low: float, high: float, duration: float = 0.4
     return signal.sosfilt(sos, impulse)
 
 
+def test_sweep_est_attenue_pour_eviter_la_saturation_numerique():
+    cfg = make_cfg()
+    sweep = log_sweep(cfg)
+    expected_peak = 10.0 ** (cfg.sweep_level_db / 20.0)
+    peak = float(np.max(np.abs(sweep)))
+    assert peak <= expected_peak + 1e-6
+    assert peak > 0.9 * expected_peak
+
+
 def test_deconvolution_retrouve_impulsion():
     cfg = make_cfg()
     sweep = log_sweep(cfg)

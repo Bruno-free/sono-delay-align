@@ -57,8 +57,8 @@ py main.py
 - ECM8000 sur une **entrée XLR du CQ-20B**, avec le **48 V enclenché**.
 - CQ-20B relié au PC en **USB** (il sert à la fois à émettre le sweep et à enregistrer le micro).
 - Les sorties master L/R attaquent le split habituel (ampli SUB + têtes).
-- **Baisser le volume avant la première mesure**, puis monter progressivement : le sweep
-  est un signal de mesure puissant.
+- **Baisser le volume avant la première mesure**, puis monter progressivement : le sweep est
+  généré à **−12 dBFS** pour limiter le risque de saturation, mais reste un signal de mesure puissant.
 
 ## Utilisation de l'interface graphique
 

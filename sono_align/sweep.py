@@ -15,7 +15,8 @@ def log_sweep(cfg: Config) -> np.ndarray:
     envelope = np.ones(n)
     envelope[:fade] = np.linspace(0.0, 1.0, fade)
     envelope[-fade:] = np.linspace(1.0, 0.0, fade)
-    return x * envelope
+    gain = 10.0 ** (cfg.sweep_level_db / 20.0)
+    return x * envelope * gain
 
 
 def playback_signal(cfg: Config) -> np.ndarray:

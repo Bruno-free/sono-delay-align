@@ -7,6 +7,7 @@ class Config:
     f_start: float = 20.0
     f_stop: float = 16000.0
     sweep_duration: float = 3.0
+    sweep_level_db: float = -12.0
     pre_silence: float = 0.5
     post_silence: float = 1.0
     crossover: float = 90.0
