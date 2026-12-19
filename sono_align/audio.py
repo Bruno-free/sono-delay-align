@@ -72,52 +72,34 @@ def measure(playback: np.ndarray, fs: int, input_device, output_device,
     if not 1 <= input_channel <= n_in:
         raise ValueError(f"Canal d'entrée {input_channel} inexistant (max {n_in}).")
     total = len(playback) + int(0.2 * fs)
+    play = np.zeros((total, len(channels)), dtype=np.float32)
+    play[:len(playback)] = playback[:, None]
     asio = all(
         sd.query_hostapis(info["hostapi"])["name"].lower() == "asio"
         for info in (in_info, out_info)
     )
+    extra_settings = None
     if asio:
-        stream_inputs = 1
-        stream_outputs = len(channels)
-        play = np.zeros((len(playback), stream_outputs), dtype=np.float32)
-        play[:] = playback[:, None]
-        recorded = np.zeros((total, 1), dtype=np.float32)
-        captured_channel = 1
         extra_settings = (
-            sd.AsioSettings(channel_selectors=[input_channel - 1]),
-            sd.AsioSettings(channel_selectors=[channel - 1 for channel in channels]),
+            sd.AsioSettings(channel_selectors=list(range(input_channel))),
+            sd.AsioSettings(channel_selectors=list(range(max(channels)))),
         )
-    else:
-        stream_inputs = n_in
-        stream_outputs = n_out
-        play = np.zeros((len(playback), n_out), dtype=np.float32)
-        for channel in channels:
-            play[:, channel - 1] = playback
-        recorded = np.zeros((total, n_in), dtype=np.float32)
-        captured_channel = input_channel
-        extra_settings = None
-    state = {"pos": 0}
-
-    def callback(outdata, indata, frames, time_info, status):
-        pos = state["pos"]
-        outdata.fill(0)
-        n = min(frames, len(play) - pos)
-        if n > 0:
-            outdata[:n] = play[pos:pos + n]
-        end = min(pos + frames, total)
-        if end > pos:
-            recorded[pos:end] = indata[:end - pos]
-        state["pos"] = pos + frames
-
+    recorded = sd.playrec(
+        play, fs, device=(input_device, output_device),
+        input_mapping=[input_channel], output_mapping=list(channels),
+        dtype="float32", blocksize=2048, extra_settings=extra_settings,
+        blocking=False,
+    )
+    stream = sd.get_stream()
     deadline = time.monotonic() + 3.0 * total / fs + 10.0
-    with sd.Stream(device=(input_device, output_device), samplerate=fs,
-                   channels=(stream_inputs, stream_outputs), dtype="float32",
-                   blocksize=2048, callback=callback, extra_settings=extra_settings):
-        while state["pos"] < total:
-            if time.monotonic() > deadline:
-                raise RuntimeError("Capture audio interrompue (délai dépassé).")
-            sd.sleep(50)
-    return recorded[:, captured_channel - 1].astype(np.float64)
+    while stream.active:
+        if time.monotonic() > deadline:
+            sd.stop()
+            sd.wait()
+            raise RuntimeError("Capture audio interrompue (délai dépassé).")
+        sd.sleep(50)
+    sd.wait()
+    return recorded[:, 0].astype(np.float64)
 
 
 def peak_dbfs(signal: np.ndarray) -> float:
