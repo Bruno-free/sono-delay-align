@@ -199,16 +199,24 @@ class AlignApp:
 
     @staticmethod
     def _device_label(device: dict) -> str:
-        return f"[{device['index']}] {device['name']}"
+        return (
+            f"[{device['index']}] {device['name']} — {device['hostapi']} — "
+            f"{device['max_input_channels']} entrées / {device['max_output_channels']} sorties"
+        )
 
-    def _fill_device_combo(self, combo: ttk.Combobox, devices: list[dict], previous: str) -> dict:
+    def _fill_device_combo(
+        self, combo: ttk.Combobox, devices: list[dict], previous: str, channel_key: str
+    ) -> dict:
         labels = [self._device_label(device) for device in devices]
         mapping = {label: device["index"] for label, device in zip(labels, devices)}
         combo.configure(values=labels)
-        default = next(
-            (label for label, device in zip(labels, devices) if "cq-20b" in device["name"].lower()),
-            labels[0] if labels else "",
-        )
+        cq_devices = [
+            device for device in devices
+            if "cq20b" in device["name"].lower().replace("-", "").replace(" ", "")
+        ]
+        candidates = cq_devices or devices
+        default_device = max(candidates, key=lambda device: device[channel_key]) if candidates else None
+        default = self._device_label(default_device) if default_device else ""
         combo.set(previous if previous in mapping else default)
         return mapping
 
@@ -222,10 +230,10 @@ class AlignApp:
         inputs = [device for device in devices if device["max_input_channels"] > 0]
         outputs = [device for device in devices if device["max_output_channels"] > 0]
         self.input_device_map = self._fill_device_combo(
-            self.input_combo, inputs, self.input_combo.get()
+            self.input_combo, inputs, self.input_combo.get(), "max_input_channels"
         )
         self.output_device_map = self._fill_device_combo(
-            self.output_combo, outputs, self.output_combo.get()
+            self.output_combo, outputs, self.output_combo.get(), "max_output_channels"
         )
         device_status = "périphérique audio détecté" if len(devices) == 1 else "périphériques audio détectés"
         self.status_var.set(f"{len(devices)} {device_status}.")

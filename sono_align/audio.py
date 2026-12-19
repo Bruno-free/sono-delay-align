@@ -17,9 +17,11 @@ def get_devices() -> list[dict]:
     sd = _sd()
     devices = []
     for index, device in enumerate(sd.query_devices()):
+        hostapi = sd.query_hostapis(device["hostapi"])["name"]
         devices.append({
             "index": index,
             "name": device["name"],
+            "hostapi": hostapi,
             "max_input_channels": int(device["max_input_channels"]),
             "max_output_channels": int(device["max_output_channels"]),
         })
@@ -29,7 +31,7 @@ def get_devices() -> list[dict]:
 def list_devices() -> None:
     for device in get_devices():
         print(
-            f"[{device['index']}] {device['name']} "
+            f"[{device['index']}] {device['name']} — {device['hostapi']} "
             f"(entrées : {device['max_input_channels']}, sorties : {device['max_output_channels']})"
         )
 

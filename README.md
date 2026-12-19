@@ -60,13 +60,19 @@ py main.py
 ## Utilisation de l'interface graphique
 
 1. Dans **Micro (entrée)** et **Sono (sortie)**, sélectionner le CQ-20B. Cliquer sur
-   **Actualiser** s'il n'apparaît pas.
+   **Actualiser** s'il n'apparaît pas. Les listes affichent le pilote Windows et le nombre
+   de canaux ; le programme choisit automatiquement la ligne CQ-20B avec le plus de canaux.
+   Pour une mesure multicanal, les deux lignes doivent utiliser le même pilote et afficher
+   **24 entrées / 24 sorties**.
 2. Choisir le **côté à régler** : Gauche (L), puis Droit (R) après avoir terminé le premier.
 3. Ouvrir **les réglages avancés** pour vérifier les valeurs par défaut :
    - croisement : **90 Hz** ;
    - échantillonnage : **48000 Hz** ;
    - canal micro : **1** ;
    - sortie L : **1**, sortie R : **2**.
+
+   Avec le CQ-20B en **Multitrack**, un micro branché sur l'entrée physique **8** et le canal
+   stéréo USB dédié, utiliser : canal micro **8**, sortie L **21**, sortie R **22**.
 4. Placer le micro **au point d'écoute**, à hauteur d'oreille, loin des murs si possible.
 5. **Éteindre les SUB** et laisser les têtes allumées, puis cliquer sur
    **« 1. Mesurer les têtes »**. Attendre environ 5 secondes sans changer les réglages.

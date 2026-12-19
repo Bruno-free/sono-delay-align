@@ -51,3 +51,26 @@ def test_measure_refuse_les_canaux_en_double(monkeypatch):
     monkeypatch.setattr(audio, "_sd", lambda: fake)
     with pytest.raises(ValueError, match="doublons"):
         audio.measure(np.zeros(4), 10, 0, 0, (1, 1), 1)
+
+
+def test_get_devices_ajoute_le_pilote_et_le_nombre_de_canaux(monkeypatch):
+    class FakeDeviceList:
+        def query_devices(self):
+            return [{
+                "name": "Interface audionumérique (CQ20B)",
+                "hostapi": 1,
+                "max_input_channels": 24,
+                "max_output_channels": 24,
+            }]
+
+        def query_hostapis(self, index):
+            return {"name": "Windows WASAPI"} if index == 1 else {"name": "MME"}
+
+    monkeypatch.setattr(audio, "_sd", lambda: FakeDeviceList())
+    assert audio.get_devices() == [{
+        "index": 0,
+        "name": "Interface audionumérique (CQ20B)",
+        "hostapi": "Windows WASAPI",
+        "max_input_channels": 24,
+        "max_output_channels": 24,
+    }]
