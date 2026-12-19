@@ -19,21 +19,39 @@ class FakeStream:
         self.owner.stream = None
 
 
+class FakeAsioSettings:
+    def __init__(self, channel_selectors):
+        self.channel_selectors = channel_selectors
+
+
 class FakeSoundDevice:
-    def __init__(self):
+    def __init__(self, hostapi="MME", channels=2):
         self.stream = None
+        self.stream_kwargs = None
         self.played = []
+        self.hostapi = hostapi
+        self.channels = channels
+        self.AsioSettings = FakeAsioSettings
 
     def query_devices(self, device):
-        return {"max_input_channels": 2, "max_output_channels": 2}
+        return {
+            "max_input_channels": self.channels,
+            "max_output_channels": self.channels,
+            "hostapi": 0,
+        }
+
+    def query_hostapis(self, index):
+        return {"name": self.hostapi}
 
     def Stream(self, **kwargs):
+        self.stream_kwargs = kwargs
         return FakeStream(self, kwargs)
 
     def sleep(self, milliseconds):
         frames = self.stream.kwargs["blocksize"]
-        outdata = np.zeros((frames, 2), dtype=np.float32)
-        indata = np.zeros((frames, 2), dtype=np.float32)
+        input_channels, output_channels = self.stream.kwargs["channels"]
+        outdata = np.zeros((frames, output_channels), dtype=np.float32)
+        indata = np.zeros((frames, input_channels), dtype=np.float32)
         self.stream.kwargs["callback"](outdata, indata, frames, None, None)
         self.played.append(outdata.copy())
 
@@ -43,6 +61,20 @@ def test_measure_envoie_le_sweep_sur_plusieurs_canaux(monkeypatch):
     monkeypatch.setattr(audio, "_sd", lambda: fake)
     playback = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
     audio.measure(playback, 10, 0, 0, (1, 2), 1)
+    played = np.concatenate(fake.played)[: len(playback)]
+    expected = np.column_stack([playback, playback])
+    np.testing.assert_array_equal(played, expected)
+
+
+def test_measure_asio_selectionne_explicitement_les_canaux(monkeypatch):
+    fake = FakeSoundDevice(hostapi="ASIO", channels=24)
+    monkeypatch.setattr(audio, "_sd", lambda: fake)
+    playback = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
+    audio.measure(playback, 10, 0, 0, (21, 22), 8)
+    assert fake.stream_kwargs["channels"] == (1, 2)
+    input_settings, output_settings = fake.stream_kwargs["extra_settings"]
+    assert input_settings.channel_selectors == [7]
+    assert output_settings.channel_selectors == [20, 21]
     played = np.concatenate(fake.played)[: len(playback)]
     expected = np.column_stack([playback, playback])
     np.testing.assert_array_equal(played, expected)
