@@ -1,6 +1,20 @@
+import os
+import sys
 import time
 
 import numpy as np
+
+
+def _enable_asio() -> None:
+    if sys.platform == "win32":
+        os.environ.setdefault("SD_ENABLE_ASIO", "1")
+
+
+_enable_asio()
+
+
+def device_sort_key(device: dict, channel_key: str) -> tuple[int, bool]:
+    return device[channel_key], device["hostapi"].lower() == "asio"
 
 
 def _sd():

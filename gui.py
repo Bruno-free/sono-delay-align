@@ -215,7 +215,10 @@ class AlignApp:
             if "cq20b" in device["name"].lower().replace("-", "").replace(" ", "")
         ]
         candidates = cq_devices or devices
-        default_device = max(candidates, key=lambda device: device[channel_key]) if candidates else None
+        default_device = (
+            max(candidates, key=lambda device: audio.device_sort_key(device, channel_key))
+            if candidates else None
+        )
         default = self._device_label(default_device) if default_device else ""
         combo.set(previous if previous in mapping else default)
         return mapping

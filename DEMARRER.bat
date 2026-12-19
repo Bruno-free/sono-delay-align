@@ -16,12 +16,9 @@ if errorlevel 1 (
     exit /b 1
 )
 
-py -c "import numpy, scipy, sounddevice" >nul 2>nul
-if errorlevel 1 (
-    echo Installation des dependances, patientez...
-    py -m pip install -r requirements.txt
-    if errorlevel 1 goto :error
-)
+echo Verification des dependances, patientez...
+py -m pip install -r requirements.txt
+if errorlevel 1 goto :error
 
 py main.py
 if errorlevel 1 goto :error

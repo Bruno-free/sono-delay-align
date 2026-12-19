@@ -36,10 +36,13 @@ Raspberry Pi OS reste à valider.**
 1. Installer **Python 3.11 ou plus récent** depuis
    [python.org](https://www.python.org/downloads/windows/). Pendant l'installation,
    **cocher la case "Add python.exe to PATH"** et laisser l'option Tcl/Tk cochée.
-2. Dans le dossier décompressé, **double-cliquer sur `DEMARRER.bat`**.
-3. Au premier lancement, le fichier installe automatiquement les dépendances si
-   nécessaire. Une connexion Internet est donc utile pour ce premier lancement.
-4. La fenêtre **Alignement têtes + SUB** s'ouvre.
+2. Installer le **Windows ASIO/WDM Driver** officiel depuis les
+   [ressources du CQ-20B](https://www.allen-heath.com/hardware/cq/cq-20b/resources/), puis
+   redémarrer Windows. Ce pilote est nécessaire pour exploiter correctement le multicanal.
+3. Dans le dossier décompressé, **double-cliquer sur `DEMARRER.bat`**.
+4. Le lanceur vérifie et installe automatiquement les dépendances. Une connexion Internet
+   est donc utile pour ce premier lancement.
+5. La fenêtre **Alignement têtes + SUB** s'ouvre.
 
 Si le double-clic ne fonctionne pas, ouvrir le dossier, taper `cmd` dans la barre
 d'adresse, puis successivement :
@@ -61,9 +64,9 @@ py main.py
 
 1. Dans **Micro (entrée)** et **Sono (sortie)**, sélectionner le CQ-20B. Cliquer sur
    **Actualiser** s'il n'apparaît pas. Les listes affichent le pilote Windows et le nombre
-   de canaux ; le programme choisit automatiquement la ligne CQ-20B avec le plus de canaux.
-   Pour une mesure multicanal, les deux lignes doivent utiliser le même pilote et afficher
-   **24 entrées / 24 sorties**.
+   de canaux ; le programme choisit automatiquement la ligne CQ-20B avec le plus de canaux,
+   en privilégiant **ASIO** à nombre de canaux égal. Pour une mesure multicanal, les deux
+   lignes doivent utiliser le même pilote et afficher **24 entrées / 24 sorties**.
 2. Choisir le **côté à régler** : Gauche (L), puis Droit (R) après avoir terminé le premier.
 3. Ouvrir **les réglages avancés** pour vérifier les valeurs par défaut :
    - croisement : **90 Hz** ;

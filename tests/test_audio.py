@@ -1,3 +1,5 @@
+import os
+
 import numpy as np
 import pytest
 
@@ -74,3 +76,22 @@ def test_get_devices_ajoute_le_pilote_et_le_nombre_de_canaux(monkeypatch):
         "max_input_channels": 24,
         "max_output_channels": 24,
     }]
+
+
+def test_enable_asio_active_la_variable_sous_windows(monkeypatch):
+    monkeypatch.setattr(audio.sys, "platform", "win32")
+    monkeypatch.delenv("SD_ENABLE_ASIO", raising=False)
+    audio._enable_asio()
+    assert os.environ["SD_ENABLE_ASIO"] == "1"
+
+
+def test_device_sort_key_privilegie_asio_a_canaux_egaux():
+    mme = {"hostapi": "MME", "max_output_channels": 24}
+    asio = {"hostapi": "ASIO", "max_output_channels": 24}
+    asio_stereo = {"hostapi": "ASIO", "max_output_channels": 2}
+
+    def key(device):
+        return audio.device_sort_key(device, "max_output_channels")
+
+    assert max([mme, asio], key=key) is asio
+    assert max([mme, asio_stereo], key=key) is mme
