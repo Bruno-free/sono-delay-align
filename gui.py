@@ -169,8 +169,13 @@ class AlignApp:
             command=self.open_polarity_window
         )
         self.polarity_button.grid(row=5, column=0, sticky="ew", pady=(12, 0))
+        self.compare_tops_button = ttk.Button(
+            container, text="5. Comparer les têtes G / D (SUB éteints)",
+            command=self.compare_tops
+        )
+        self.compare_tops_button.grid(row=6, column=0, sticky="ew", pady=(8, 0))
         ttk.Label(container, textvariable=self.status_var, style="Status.TLabel").grid(
-            row=6, column=0, sticky="w", pady=(12, 0)
+            row=7, column=0, sticky="w", pady=(12, 0)
         )
 
     def _toggle_advanced(self) -> None:
@@ -413,6 +418,48 @@ class AlignApp:
         self._save_report(side, cfg)
         self._update_workflow()
 
+    def compare_tops(self) -> None:
+        if self.busy:
+            return
+        try:
+            cfg, _, _, _, _, _ = self._prepare_configuration()
+            left = self.measurements["L"].get("top")
+            right = self.measurements["R"].get("top")
+            if left is None or right is None:
+                messagebox.showinfo(
+                    "Mesures des têtes incomplètes",
+                    "SUB éteints : sélectionnez Gauche (L), cliquez sur « 1. Mesurer les têtes », "
+                    "puis sélectionnez Droit (R) et recommencez. Revenez ensuite sur ce bouton.",
+                )
+                return
+            result = analysis.compare_tops(left, right, cfg)
+        except Exception as exc:
+            messagebox.showerror("Comparaison impossible", str(exc))
+            return
+        delay_ms = abs(result.delay_ms)
+        if delay_ms < 0.1:
+            self.result_title_var.set("Les deux têtes sont déjà alignées.")
+        else:
+            self.result_title_var.set(
+                f"Retarder la {result.path_to_delay} de {delay_ms:.2f} ms"
+            )
+        distance_cm = delay_ms / 1000.0 * cfg.speed_of_sound * 100.0
+        samples_48 = delay_ms / 1000.0 * 48000
+        samples_96 = delay_ms / 1000.0 * 96000
+        details = (
+            f"Son direct : tête gauche {result.arrival_top_ms:.2f} ms, "
+            f"tête droite {result.arrival_sub_ms:.2f} ms\n"
+            f"Équivalents : {distance_cm:.0f} cm | {samples_48:.0f} échantillons à 48 kHz | "
+            f"{samples_96:.0f} à 96 kHz\n"
+            f"Phase à {cfg.top_phase_frequency:g} Hz : avant {result.phase_before_deg:.0f}°, "
+            f"après correction {result.phase_after_deg:.0f}°\n"
+            f"Qualité de la corrélation : {result.quality * 100:.0f} %"
+        )
+        if result.quality < 0.5:
+            details += "\nAttention : corrélation faible, refaites les mesures."
+        self.result_details_var.set(details)
+        self.status_var.set("Comparaison des têtes gauche et droite terminée.")
+
     def _display_result(self, side: str) -> None:
         result = self.results.get(side)
         if result is None:
@@ -468,14 +515,17 @@ class AlignApp:
             self.sub_button.configure(state="disabled")
             self.calculate_button.configure(state="disabled")
             self.polarity_button.configure(state="disabled")
+            self.compare_tops_button.configure(state="disabled")
             self.side_combo.configure(state="disabled")
             return
         self.polarity_button.configure(state="normal")
+        self.compare_tops_button.configure(state="normal")
         self.side_combo.configure(state="readonly")
         side = self._side()
         data = self.measurements[side]
         has_top = "top" in data
         has_sub = "sub" in data
+        has_both_tops = all("top" in self.measurements[name] for name in ("L", "R"))
         self.top_button.configure(state="normal")
         self.sub_button.configure(state="normal" if has_top else "disabled")
         self.calculate_button.configure(state="normal" if has_top and has_sub else "disabled")
@@ -491,10 +541,16 @@ class AlignApp:
             )
         elif has_top:
             self._clear_result()
-            self.instruction_var.set(
-                "Mesure des têtes terminée. Éteignez les têtes, allumez les SUB, "
-                "puis cliquez sur « 2. Mesurer les SUB »."
-            )
+            if has_both_tops:
+                self.instruction_var.set(
+                    "Les deux têtes sont mesurées. Cliquez sur « 5. Comparer les têtes G / D » "
+                    "pour les comparer, ou sur « 2. Mesurer les SUB » pour continuer le calage tête + SUB."
+                )
+            else:
+                self.instruction_var.set(
+                    "Mesure des têtes terminée. Éteignez les têtes, allumez les SUB, "
+                    "puis cliquez sur « 2. Mesurer les SUB »."
+                )
         else:
             self._clear_result()
             self.instruction_var.set(

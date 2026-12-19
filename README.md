@@ -124,6 +124,20 @@ têtes/SUB et le calcul du délai. Répéter le test à plusieurs positions dans
 Les filtres FIR des DSP ne sont pas utilisés par cette version : le contrôle porte sur la
 polarité et le délai, pas encore sur une correction de phase par FIR.
 
+### Comparaison des têtes entre elles
+
+Le bouton **« 5. Comparer les têtes G / D (SUB éteints) »** compare les deux mesures de têtes
+déjà enregistrées, sans utiliser les SUB :
+
+1. Placer le micro au centre de la zone d’écoute et **éteindre les SUB**.
+2. Choisir **Gauche (L)** et cliquer sur **« 1. Mesurer les têtes »**, sans mesurer les SUB.
+3. Choisir **Droit (R)** et refaire **« 1. Mesurer les têtes »**.
+4. Cliquer sur **« 5. Comparer les têtes G / D »**. Le programme désigne la tête à retarder.
+
+Cette comparaison utilise la bande **300 Hz–5 kHz** et affiche la phase à **1 kHz**, adaptée aux
+têtes. Après avoir appliqué le délai indiqué dans le DSP, refaire les deux mesures pour vérifier
+que l’écart restant est proche de zéro. Ce réglage peut précéder le calage commun de SUB mono.
+
 ### Mode terminal
 
 L'ancienne interface reste disponible pour le diagnostic :

@@ -59,6 +59,21 @@ def test_delai_retrouve_sur_signaux_identiques(delta_ms):
     assert result.quality > 0.9
 
 
+@pytest.mark.parametrize(
+    "delta_ms,expected_path",
+    [(5.83, "tête gauche"), (-5.83, "tête droite")],
+)
+def test_comparaison_tetes_designe_celle_a_retarder(delta_ms, expected_path):
+    cfg = make_cfg()
+    base = 0.05
+    ir_left = delayed_pulse(base, cfg.top_band_low, cfg.top_band_high)
+    ir_right = delayed_pulse(base + delta_ms / 1000.0, cfg.top_band_low, cfg.top_band_high)
+    result = analysis.compare_tops(ir_left, ir_right, cfg)
+    assert result.delay_ms == pytest.approx(delta_ms, abs=0.2)
+    assert result.path_to_delay == expected_path
+    assert result.quality > 0.9
+
+
 def test_delai_avec_filtres_reels_et_bruit():
     cfg = make_cfg()
     rng = np.random.default_rng(42)

@@ -45,30 +45,49 @@ def _window_around(ir: np.ndarray, arrival_s: float, fs: int,
     return ir * mask
 
 
+def _estimate_between(
+    ir_a: np.ndarray, ir_b: np.ndarray, cfg: Config,
+    label_a: str, label_b: str, band_low: float, band_high: float,
+    phase_frequency: float, max_deviation_s: float,
+) -> DelayResult:
+    fs = cfg.sample_rate
+    t_a = dsp.arrival_time(ir_a, fs)
+    t_b = dsp.arrival_time(ir_b, fs)
+    coarse = t_b - t_a
+    band_a = _window_around(dsp.bandpass(ir_a, fs, band_low, band_high), t_a, fs)
+    band_b = _window_around(dsp.bandpass(ir_b, fs, band_low, band_high), t_b, fs)
+    tau, quality = dsp.cross_correlation_lag(band_a, band_b, fs, coarse, max_deviation_s)
+    phase_before = dsp.phase_difference_deg(band_a, band_b, fs, phase_frequency)
+    phase_after = _wrap_degrees(phase_before + 360.0 * phase_frequency * tau)
+    path = label_a if tau > 0 else label_b
+    return DelayResult(
+        arrival_top_ms=t_a * 1000.0,
+        arrival_sub_ms=t_b * 1000.0,
+        delay_ms=tau * 1000.0,
+        path_to_delay=path,
+        quality=quality,
+        phase_before_deg=phase_before,
+        phase_after_deg=phase_after,
+    )
+
+
 def estimate_delay(ir_top: np.ndarray, ir_sub: np.ndarray, cfg: Config) -> DelayResult:
     """Détermine quel voie retarder et de combien pour aligner les phases au croisement.
 
     delay_ms > 0 : les SUB arrivent après les têtes, il faut retarder les têtes.
     delay_ms < 0 : les têtes arrivent après les SUB, il faut retarder les SUB.
     """
-    fs = cfg.sample_rate
-    t_top = dsp.arrival_time(ir_top, fs)
-    t_sub = dsp.arrival_time(ir_sub, fs)
-    coarse = t_sub - t_top
-    band_top = _window_around(dsp.bandpass(ir_top, fs, cfg.band_low, cfg.band_high), t_top, fs)
-    band_sub = _window_around(dsp.bandpass(ir_sub, fs, cfg.band_low, cfg.band_high), t_sub, fs)
-    tau, quality = dsp.cross_correlation_lag(band_top, band_sub, fs, coarse, 0.5 / cfg.crossover)
-    phase_before = dsp.phase_difference_deg(band_top, band_sub, fs, cfg.crossover)
-    phase_after = _wrap_degrees(phase_before + 360.0 * cfg.crossover * tau)
-    path = "têtes" if tau > 0 else "SUB"
-    return DelayResult(
-        arrival_top_ms=t_top * 1000.0,
-        arrival_sub_ms=t_sub * 1000.0,
-        delay_ms=tau * 1000.0,
-        path_to_delay=path,
-        quality=quality,
-        phase_before_deg=phase_before,
-        phase_after_deg=phase_after,
+    return _estimate_between(
+        ir_top, ir_sub, cfg, "têtes", "SUB",
+        cfg.band_low, cfg.band_high, cfg.crossover, 0.5 / cfg.crossover,
+    )
+
+
+def compare_tops(ir_left: np.ndarray, ir_right: np.ndarray, cfg: Config) -> DelayResult:
+    """Compare les têtes gauche et droite et désigne celle à retarder."""
+    return _estimate_between(
+        ir_left, ir_right, cfg, "tête gauche", "tête droite",
+        cfg.top_band_low, cfg.top_band_high, cfg.top_phase_frequency, 0.020,
     )
 
 
