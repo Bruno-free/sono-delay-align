@@ -106,7 +106,7 @@ def estimate_delay(ir_top: np.ndarray, ir_sub: np.ndarray, cfg: Config) -> Delay
 def compare_tops(ir_left: np.ndarray, ir_right: np.ndarray, cfg: Config) -> DelayResult:
     """Compare les têtes des canaux A et B et désigne celle à retarder."""
     return _estimate_between(
-        ir_left, ir_right, cfg, "tête Canal A", "tête Canal B",
+        ir_left, ir_right, cfg, "tête Canal B", "tête Canal A",
         cfg.top_band_low, cfg.top_band_high, cfg.top_phase_frequency, 0.020,
     )
 
@@ -169,7 +169,7 @@ def format_result(res: DelayResult, cfg: Config, side: str) -> str:
     distance_cm = delay_abs_ms / 1000.0 * cfg.speed_of_sound * 100.0
     samples_48 = delay_abs_ms / 1000.0 * 48000
     samples_96 = delay_abs_ms / 1000.0 * 96000
-    channel = {"L": "A", "R": "B"}.get(side, side)
+    channel = {"L": "B", "R": "A"}.get(side, side)
     lines = [f"--- Canal {channel} ---"]
     lines.append(f"Son direct : têtes à {res.arrival_top_ms:.2f} ms | SUB à {res.arrival_sub_ms:.2f} ms")
     if delay_abs_ms < 0.1:

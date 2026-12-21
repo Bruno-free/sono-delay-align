@@ -67,16 +67,16 @@ py main.py
    de canaux ; le programme choisit automatiquement la ligne CQ-20B avec le plus de canaux,
    en privilégiant **ASIO** à nombre de canaux égal. Pour une mesure multicanal, les deux
    lignes doivent utiliser le même pilote et afficher **24 entrées / 24 sorties**.
-2. Choisir le **canal à régler** : Canal A, puis Canal B après avoir terminé le premier.
-   **Correspondance :** Canal A = sortie L et Canal B = sortie R ; seul le libellé change, pas le routage.
+2. Choisir le **canal à régler** : Canal B, puis Canal A après avoir terminé le premier.
+   **Correspondance :** Canal B = sortie L et Canal A = sortie R ; seul le libellé change, pas le routage.
 3. Ouvrir **les réglages avancés** pour vérifier les valeurs par défaut :
    - croisement : **90 Hz** ;
    - échantillonnage : **48000 Hz** ;
    - canal micro : **1** ;
-   - sortie canal A : **1**, sortie canal B : **2**.
+   - sortie canal B : **1**, sortie canal A : **2**.
 
    Avec le CQ-20B en **Multitrack**, un micro branché sur l'entrée physique **8** et le canal
-   stéréo USB dédié, utiliser : canal micro **8**, sortie canal A **21**, sortie canal B **22**.
+   stéréo USB dédié, utiliser : canal micro **8**, sortie canal B **21**, sortie canal A **22**.
 4. Placer le micro **au point d'écoute**, à hauteur d'oreille, loin des murs si possible.
 5. **Éteindre les SUB** et laisser les têtes allumées, puis cliquer sur
    **« 1. Mesurer les têtes »**. Attendre environ 5 secondes sans changer les réglages.
@@ -112,8 +112,8 @@ Deux tests sont disponibles :
 
 - **Tête + SUB du canal** : allumer les têtes et le SUB du canal choisi. Commencer avec le
   SUB en **Normal**, mesurer, passer ce SUB sur **Invert**, puis mesurer à nouveau.
-- **SUB Canal A + SUB Canal B** : éteindre les têtes et allumer les deux SUB. Commencer avec
-  les deux en **Normal**, mesurer, passer **uniquement le SUB Canal B** sur **Invert**, puis
+- **SUB Canal B + SUB Canal A** : éteindre les têtes et allumer les deux SUB. Commencer avec
+  les deux en **Normal**, mesurer, passer **uniquement le SUB Canal A** sur **Invert**, puis
   mesurer à nouveau. Le sweep est alors envoyé simultanément sur les sorties des canaux A et B (L/R).
 
 Le programme compare le niveau relatif dans la bande du croisement. Le réglage qui produit
@@ -131,8 +131,8 @@ Le bouton **« 5. Comparer les canaux A / B (SUB éteints) »** compare les deux
 déjà enregistrées, sans utiliser les SUB :
 
 1. Placer le micro au centre de la zone d’écoute et **éteindre les SUB**.
-2. Choisir **Canal A** et cliquer sur **« 1. Mesurer les têtes »**, sans mesurer les SUB.
-3. Choisir **Canal B** et refaire **« 1. Mesurer les têtes »**.
+2. Choisir **Canal B** et cliquer sur **« 1. Mesurer les têtes »**, sans mesurer les SUB.
+3. Choisir **Canal A** et refaire **« 1. Mesurer les têtes »**.
 4. Cliquer sur **« 5. Comparer les canaux A / B »**. Le programme désigne la tête à retarder.
 
 Cette comparaison utilise la bande **300 Hz–5 kHz** et affiche la phase à **1 kHz**, adaptée aux
@@ -144,10 +144,10 @@ que l’écart restant est proche de zéro. Ce réglage peut précéder le calag
 Le bouton **« 6. Assistant 4 enceintes… »** ouvre un protocole indépendant, sans modifier le
 calage tête + SUB ni la comparaison des têtes. Il guide quatre mesures dans l'ordre :
 
-1. **Tête Canal A** avec la **Sortie canal A** ;
-2. **Tête Canal B** avec la **Sortie canal B** ;
-3. **SUB Canal A** avec la **Sortie canal A** ;
-4. **SUB Canal B** avec la **Sortie canal B**.
+1. **Tête Canal B** avec la **Sortie canal B** ;
+2. **Tête Canal A** avec la **Sortie canal A** ;
+3. **SUB Canal B** avec la **Sortie canal B** ;
+4. **SUB Canal A** avec la **Sortie canal A**.
 
 Une seule enceinte doit jouer à la fois. Avec des SUB recevant le même signal mono, couper
 physiquement celui qui n'est pas mesuré. Le routage de la console doit permettre à chaque canal

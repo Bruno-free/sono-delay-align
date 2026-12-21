@@ -6,9 +6,9 @@ from sono_align.capture import capture_ir
 
 MODES = {
     "Tête + SUB du canal": "side",
-    "SUB Canal A + SUB Canal B": "subs_lr",
+    "SUB Canal B + SUB Canal A": "subs_lr",
 }
-SIDE_NAMES = {"L": "A", "R": "B"}
+SIDE_NAMES = {"L": "B", "R": "A"}
 
 
 class PolarityWindow:
@@ -122,7 +122,7 @@ class PolarityWindow:
                 "sans changer le délai ni le gain, puis cliquez sur « 2. Mesurer en Invert »."
             )
         return (
-            "Passez uniquement le SUB Canal B sur Invert (180°), sans changer le délai ni le gain, "
+            "Passez uniquement le SUB Canal A sur Invert (180°), sans changer le délai ni le gain, "
             "puis cliquez sur « 2. Mesurer en Invert »."
         )
 
@@ -256,7 +256,7 @@ class PolarityWindow:
             if key[0] == "side":
                 title = f"Passer le SUB du canal {SIDE_NAMES[key[1]]} sur Invert (180°)"
             else:
-                title = "Passer uniquement le SUB Canal B sur Invert (180°)"
+                title = "Passer uniquement le SUB Canal A sur Invert (180°)"
         self.result_title_var.set(title)
         self.result_details_var.set(
             levels + "\n\nAprès tout changement de polarité, refaites les mesures "

@@ -5,10 +5,10 @@ from sono_align import analysis
 from sono_align.capture import capture_ir
 
 SPEAKERS = (
-    ("top_left", "Tête Canal A", "L"),
-    ("top_right", "Tête Canal B", "R"),
-    ("sub_left", "SUB Canal A", "L"),
-    ("sub_right", "SUB Canal B", "R"),
+    ("top_left", "Tête Canal B", "L"),
+    ("top_right", "Tête Canal A", "R"),
+    ("sub_left", "SUB Canal B", "L"),
+    ("sub_right", "SUB Canal A", "R"),
 )
 LABELS = {key: label for key, label, _ in SPEAKERS}
 SIDES = {key: side for key, _, side in SPEAKERS}
@@ -48,7 +48,7 @@ class SpeakerWindow:
         )
         ttk.Label(
             container,
-            text="Canal A = Sortie L, Canal B = Sortie R. Une seule enceinte doit jouer à la fois.",
+            text="Canal B = Sortie L, Canal A = Sortie R. Une seule enceinte doit jouer à la fois.",
             style="Subtitle.TLabel",
         ).grid(row=1, column=0, sticky="w", pady=(4, 12))
         ttk.Label(
@@ -132,7 +132,7 @@ class SpeakerWindow:
         elif next_key is not None:
             index = next_index + 1
             label = LABELS[next_key].lower()
-            channel = "A" if SIDES[next_key] == "L" else "B"
+            channel = "B" if SIDES[next_key] == "L" else "A"
             self.instruction_var.set(
                 f"Allumez uniquement {label} (Canal {channel}), puis cliquez sur le bouton {index}."
             )

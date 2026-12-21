@@ -8,8 +8,8 @@ from sono_align import analysis, audio
 from sono_align.capture import capture_ir
 from sono_align.config import Config
 
-SIDES = {"Canal A": "L", "Canal B": "R"}
-SIDE_NAMES = {"L": "A", "R": "B"}
+SIDES = {"Canal B": "L", "Canal A": "R"}
+SIDE_NAMES = {"L": "B", "R": "A"}
 REPORT_PATH = Path(__file__).resolve().parent / "rapport_alignement.json"
 
 
@@ -29,7 +29,7 @@ class AlignApp:
         self.active_config = Config()
         self.input_device_map = {}
         self.output_device_map = {}
-        self.side_var = tk.StringVar(value="Canal A")
+        self.side_var = tk.StringVar(value="Canal B")
         self.crossover_var = tk.StringVar(value="90")
         self.sample_rate_var = tk.StringVar(value="48000")
         self.input_channel_var = tk.StringVar(value="1")
@@ -114,11 +114,11 @@ class AlignApp:
         ttk.Spinbox(
             channels, from_=1, to=32, textvariable=self.input_channel_var, width=4
         ).pack(side="left", padx=(4, 16))
-        ttk.Label(channels, text="Sortie canal A :").pack(side="left")
+        ttk.Label(channels, text="Sortie canal B :").pack(side="left")
         ttk.Spinbox(
             channels, from_=1, to=32, textvariable=self.left_channel_var, width=4
         ).pack(side="left", padx=(4, 16))
-        ttk.Label(channels, text="Sortie canal B :").pack(side="left")
+        ttk.Label(channels, text="Sortie canal A :").pack(side="left")
         ttk.Spinbox(
             channels, from_=1, to=32, textvariable=self.right_channel_var, width=4
         ).pack(side="left", padx=4)
@@ -452,8 +452,8 @@ class AlignApp:
             if left is None or right is None:
                 messagebox.showinfo(
                     "Mesures des têtes incomplètes",
-                    "SUB éteints : sélectionnez Canal A, cliquez sur « 1. Mesurer les têtes », "
-                    "puis sélectionnez Canal B et recommencez. Revenez ensuite sur ce bouton.",
+                    "SUB éteints : sélectionnez Canal B, cliquez sur « 1. Mesurer les têtes », "
+                    "puis sélectionnez Canal A et recommencez. Revenez ensuite sur ce bouton.",
                 )
                 return
             result = analysis.compare_tops(left, right, cfg)
@@ -471,8 +471,8 @@ class AlignApp:
         samples_48 = delay_ms / 1000.0 * 48000
         samples_96 = delay_ms / 1000.0 * 96000
         details = (
-            f"Son direct : tête Canal A {result.arrival_top_ms:.2f} ms, "
-            f"tête Canal B {result.arrival_sub_ms:.2f} ms\n"
+            f"Son direct : tête Canal B {result.arrival_top_ms:.2f} ms, "
+            f"tête Canal A {result.arrival_sub_ms:.2f} ms\n"
             f"Équivalents : {distance_cm:.0f} cm | {samples_48:.0f} échantillons à 48 kHz | "
             f"{samples_96:.0f} à 96 kHz\n"
             f"Phase à {cfg.top_phase_frequency:g} Hz : avant {result.phase_before_deg:.0f}°, "
@@ -482,7 +482,7 @@ class AlignApp:
         if result.quality < 0.5:
             details += "\nAttention : corrélation faible, refaites les mesures."
         self.result_details_var.set(details)
-        self.status_var.set("Comparaison des têtes Canal A et Canal B terminée.")
+        self.status_var.set("Comparaison des têtes Canal B et Canal A terminée.")
 
     def _display_result(self, side: str) -> None:
         result = self.results.get(side)

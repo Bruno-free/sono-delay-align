@@ -58,16 +58,16 @@ def terminal_main() -> None:
     in_dev = ask_int("\nNuméro du périphérique d'ENTRÉE (CQ-20B)", 0)
     out_dev = ask_int("Numéro du périphérique de SORTIE (CQ-20B)", in_dev)
     in_channel = ask_int("Canal d'entrée du micro", 1)
-    channel_left = ask_int("Sortie audio du Canal A", 1)
-    channel_right = ask_int("Sortie audio du Canal B", 2)
+    channel_left = ask_int("Sortie audio du Canal B", 1)
+    channel_right = ask_int("Sortie audio du Canal A", 2)
     channels = ask("Canaux à mesurer (A, B ou AB)", "AB").upper()
 
     playback = playback_signal(cfg)
     sweep = log_sweep(cfg)
     report = {"crossover_hz": cfg.crossover, "sample_rate": cfg.sample_rate, "sides": {}}
 
-    channel_sides = {"A": "L", "B": "R", "L": "L", "R": "R"}
-    channel_names = {"L": "A", "R": "B"}
+    channel_sides = {"A": "R", "B": "L", "L": "L", "R": "R"}
+    channel_names = {"L": "B", "R": "A"}
     for channel in channels:
         side = channel_sides.get(channel)
         if side is None:
