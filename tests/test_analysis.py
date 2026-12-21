@@ -24,6 +24,7 @@ def delayed_pulse(delay_s: float, low: float, high: float, duration: float = 0.4
 
 def test_sweep_est_attenue_pour_eviter_la_saturation_numerique():
     cfg = make_cfg()
+    assert cfg.sweep_level_db == -14.0
     sweep = log_sweep(cfg)
     expected_peak = 10.0 ** (cfg.sweep_level_db / 20.0)
     peak = float(np.max(np.abs(sweep)))
