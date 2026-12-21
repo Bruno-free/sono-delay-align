@@ -8,8 +8,8 @@ from sono_align import analysis, audio
 from sono_align.capture import capture_ir
 from sono_align.config import Config
 
-SIDES = {"Gauche (L)": "L", "Droit (R)": "R"}
-SIDE_NAMES = {"L": "gauche", "R": "droit"}
+SIDES = {"Canal A": "L", "Canal B": "R"}
+SIDE_NAMES = {"L": "A", "R": "B"}
 REPORT_PATH = Path(__file__).resolve().parent / "rapport_alignement.json"
 
 
@@ -29,7 +29,7 @@ class AlignApp:
         self.active_config = Config()
         self.input_device_map = {}
         self.output_device_map = {}
-        self.side_var = tk.StringVar(value="Gauche (L)")
+        self.side_var = tk.StringVar(value="Canal A")
         self.crossover_var = tk.StringVar(value="90")
         self.sample_rate_var = tk.StringVar(value="48000")
         self.input_channel_var = tk.StringVar(value="1")
@@ -82,7 +82,7 @@ class AlignApp:
         ttk.Label(settings, text="Sono (sortie) :").grid(row=1, column=0, sticky="w", pady=4)
         self.output_combo = ttk.Combobox(settings, state="readonly")
         self.output_combo.grid(row=1, column=1, sticky="ew", padx=8, pady=4)
-        ttk.Label(settings, text="Côté à régler :").grid(row=2, column=0, sticky="w", pady=4)
+        ttk.Label(settings, text="Canal à régler :").grid(row=2, column=0, sticky="w", pady=4)
         self.side_combo = ttk.Combobox(
             settings, textvariable=self.side_var, values=list(SIDES), state="readonly"
         )
@@ -114,11 +114,11 @@ class AlignApp:
         ttk.Spinbox(
             channels, from_=1, to=32, textvariable=self.input_channel_var, width=4
         ).pack(side="left", padx=(4, 16))
-        ttk.Label(channels, text="Sortie L :").pack(side="left")
+        ttk.Label(channels, text="Sortie canal A :").pack(side="left")
         ttk.Spinbox(
             channels, from_=1, to=32, textvariable=self.left_channel_var, width=4
         ).pack(side="left", padx=(4, 16))
-        ttk.Label(channels, text="Sortie R :").pack(side="left")
+        ttk.Label(channels, text="Sortie canal B :").pack(side="left")
         ttk.Spinbox(
             channels, from_=1, to=32, textvariable=self.right_channel_var, width=4
         ).pack(side="left", padx=4)
@@ -171,7 +171,7 @@ class AlignApp:
         )
         self.polarity_button.grid(row=5, column=0, sticky="ew", pady=(12, 0))
         self.compare_tops_button = ttk.Button(
-            container, text="5. Comparer les têtes G / D (SUB éteints)",
+            container, text="5. Comparer les canaux A / B (SUB éteints)",
             command=self.compare_tops
         )
         self.compare_tops_button.grid(row=6, column=0, sticky="ew", pady=(8, 0))
@@ -452,8 +452,8 @@ class AlignApp:
             if left is None or right is None:
                 messagebox.showinfo(
                     "Mesures des têtes incomplètes",
-                    "SUB éteints : sélectionnez Gauche (L), cliquez sur « 1. Mesurer les têtes », "
-                    "puis sélectionnez Droit (R) et recommencez. Revenez ensuite sur ce bouton.",
+                    "SUB éteints : sélectionnez Canal A, cliquez sur « 1. Mesurer les têtes », "
+                    "puis sélectionnez Canal B et recommencez. Revenez ensuite sur ce bouton.",
                 )
                 return
             result = analysis.compare_tops(left, right, cfg)
@@ -471,8 +471,8 @@ class AlignApp:
         samples_48 = delay_ms / 1000.0 * 48000
         samples_96 = delay_ms / 1000.0 * 96000
         details = (
-            f"Son direct : tête gauche {result.arrival_top_ms:.2f} ms, "
-            f"tête droite {result.arrival_sub_ms:.2f} ms\n"
+            f"Son direct : tête Canal A {result.arrival_top_ms:.2f} ms, "
+            f"tête Canal B {result.arrival_sub_ms:.2f} ms\n"
             f"Équivalents : {distance_cm:.0f} cm | {samples_48:.0f} échantillons à 48 kHz | "
             f"{samples_96:.0f} à 96 kHz\n"
             f"Phase à {cfg.top_phase_frequency:g} Hz : avant {result.phase_before_deg:.0f}°, "
@@ -482,7 +482,7 @@ class AlignApp:
         if result.quality < 0.5:
             details += "\nAttention : corrélation faible, refaites les mesures."
         self.result_details_var.set(details)
-        self.status_var.set("Comparaison des têtes gauche et droite terminée.")
+        self.status_var.set("Comparaison des têtes Canal A et Canal B terminée.")
 
     def _display_result(self, side: str) -> None:
         result = self.results.get(side)
@@ -501,7 +501,7 @@ class AlignApp:
         samples_48 = delay_ms / 1000.0 * 48000
         samples_96 = delay_ms / 1000.0 * 96000
         details = (
-            f"Côté {SIDE_NAMES[side]} — son direct : têtes {result.arrival_top_ms:.2f} ms, "
+            f"Canal {SIDE_NAMES[side]} — son direct : têtes {result.arrival_top_ms:.2f} ms, "
             f"SUB {result.arrival_sub_ms:.2f} ms\n"
             f"Équivalents : {distance_cm:.0f} cm | {samples_48:.0f} échantillons à 48 kHz | "
             f"{samples_96:.0f} à 96 kHz\n"
@@ -528,7 +528,7 @@ class AlignApp:
                 json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
             )
             self.status_var.set(
-                f"Délai calculé pour le côté {SIDE_NAMES[side]}. Rapport enregistré : {REPORT_PATH.name}"
+                f"Délai calculé pour le canal {SIDE_NAMES[side]}. Rapport enregistré : {REPORT_PATH.name}"
             )
         except OSError as exc:
             self.status_var.set(f"Délai calculé, mais rapport non enregistré : {exc}")
@@ -569,7 +569,7 @@ class AlignApp:
             self._clear_result()
             if has_both_tops:
                 self.instruction_var.set(
-                    "Les deux têtes sont mesurées. Cliquez sur « 5. Comparer les têtes G / D » "
+                    "Les deux têtes sont mesurées. Cliquez sur « 5. Comparer les canaux A / B » "
                     "pour les comparer, ou sur « 2. Mesurer les SUB » pour continuer le calage tête + SUB."
                 )
             else:
@@ -580,7 +580,7 @@ class AlignApp:
         else:
             self._clear_result()
             self.instruction_var.set(
-                f"Côté {SIDE_NAMES[side]} : placez le micro au point d'écoute. "
+                f"Canal {SIDE_NAMES[side]} : placez le micro au point d'écoute. "
                 "Éteignez les SUB, laissez les têtes allumées, "
                 "puis cliquez sur « 1. Mesurer les têtes »."
             )

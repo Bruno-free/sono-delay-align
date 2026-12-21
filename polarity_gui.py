@@ -5,10 +5,10 @@ from sono_align import analysis
 from sono_align.capture import capture_ir
 
 MODES = {
-    "Tête + SUB du côté": "side",
-    "SUB gauche + SUB droit": "subs_lr",
+    "Tête + SUB du canal": "side",
+    "SUB Canal A + SUB Canal B": "subs_lr",
 }
-SIDE_NAMES = {"L": "gauche", "R": "droit"}
+SIDE_NAMES = {"L": "A", "R": "B"}
 
 
 class PolarityWindow:
@@ -20,7 +20,7 @@ class PolarityWindow:
         self.window.geometry("720x540")
         self.window.minsize(640, 480)
         self.window.transient(app.root)
-        self.mode_var = tk.StringVar(value="Tête + SUB du côté")
+        self.mode_var = tk.StringVar(value="Tête + SUB du canal")
         self.instruction_var = tk.StringVar()
         self.status_var = tk.StringVar(value="Ne changez ni le délai ni le gain pendant le test.")
         self.result_title_var = tk.StringVar(value="La recommandation apparaîtra ici.")
@@ -107,7 +107,7 @@ class PolarityWindow:
     def _initial_instruction(self, key: tuple) -> str:
         if key[0] == "side":
             return (
-                f"Côté {SIDE_NAMES[key[1]]} : allumez les têtes et le SUB. Réglez la polarité "
+                f"Canal {SIDE_NAMES[key[1]]} : allumez les têtes et le SUB. Réglez la polarité "
                 "du SUB sur Normal (0°), sans changer le délai, puis cliquez sur « 1. Mesurer en Normal »."
             )
         return (
@@ -118,11 +118,11 @@ class PolarityWindow:
     def _toggle_instruction(self, key: tuple) -> str:
         if key[0] == "side":
             return (
-                f"Passez uniquement le SUB du côté {SIDE_NAMES[key[1]]} sur Invert (180°), "
+                f"Passez uniquement le SUB du canal {SIDE_NAMES[key[1]]} sur Invert (180°), "
                 "sans changer le délai ni le gain, puis cliquez sur « 2. Mesurer en Invert »."
             )
         return (
-            "Passez uniquement le SUB droit sur Invert (180°), sans changer le délai ni le gain, "
+            "Passez uniquement le SUB Canal B sur Invert (180°), sans changer le délai ni le gain, "
             "puis cliquez sur « 2. Mesurer en Invert »."
         )
 
@@ -254,9 +254,9 @@ class PolarityWindow:
                 title = "Conserver les deux SUB en Normal (0°)"
         else:
             if key[0] == "side":
-                title = f"Passer le SUB du côté {SIDE_NAMES[key[1]]} sur Invert (180°)"
+                title = f"Passer le SUB du canal {SIDE_NAMES[key[1]]} sur Invert (180°)"
             else:
-                title = "Passer uniquement le SUB droit sur Invert (180°)"
+                title = "Passer uniquement le SUB Canal B sur Invert (180°)"
         self.result_title_var.set(title)
         self.result_details_var.set(
             levels + "\n\nAprès tout changement de polarité, refaites les mesures "

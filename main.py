@@ -58,17 +58,23 @@ def terminal_main() -> None:
     in_dev = ask_int("\nNuméro du périphérique d'ENTRÉE (CQ-20B)", 0)
     out_dev = ask_int("Numéro du périphérique de SORTIE (CQ-20B)", in_dev)
     in_channel = ask_int("Canal d'entrée du micro", 1)
-    channel_left = ask_int("Canal de sortie pour le côté GAUCHE", 1)
-    channel_right = ask_int("Canal de sortie pour le côté DROIT", 2)
-    sides = ask("Côtés à mesurer (L, R ou LR)", "LR").upper()
+    channel_left = ask_int("Sortie audio du Canal A", 1)
+    channel_right = ask_int("Sortie audio du Canal B", 2)
+    channels = ask("Canaux à mesurer (A, B ou AB)", "AB").upper()
 
     playback = playback_signal(cfg)
     sweep = log_sweep(cfg)
     report = {"crossover_hz": cfg.crossover, "sample_rate": cfg.sample_rate, "sides": {}}
 
-    for side in sides:
+    channel_sides = {"A": "L", "B": "R", "L": "L", "R": "R"}
+    channel_names = {"L": "A", "R": "B"}
+    for channel in channels:
+        side = channel_sides.get(channel)
+        if side is None:
+            raise ValueError("Canal inconnu. Utilisez A, B ou AB.")
+        display_channel = channel_names[side]
         out_channel = channel_left if side == "L" else channel_right
-        print(f"\n### Côté {side} ###")
+        print(f"\n### Canal {display_channel} ###")
         print("Placez le micro au point d'écoute, à hauteur d'oreille.")
         input("ÉTEIGNEZ les SUB (seules les têtes doivent jouer), puis appuyez sur Entrée...")
         ir_top = run_measurement(cfg, playback, sweep, in_dev, out_dev, out_channel, in_channel, cal)
@@ -76,7 +82,7 @@ def terminal_main() -> None:
         ir_sub = run_measurement(cfg, playback, sweep, in_dev, out_dev, out_channel, in_channel, cal)
         result = analysis.estimate_delay(ir_top, ir_sub, cfg)
         print()
-        print(analysis.format_result(result, cfg, side))
+        print(analysis.format_result(result, cfg, display_channel))
         report["sides"][side] = result.to_dict()
 
     report_path = Path("rapport_alignement.json")

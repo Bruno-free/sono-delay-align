@@ -56,7 +56,7 @@ py main.py
 
 - ECM8000 sur une **entrée XLR du CQ-20B**, avec le **48 V enclenché**.
 - CQ-20B relié au PC en **USB** (il sert à la fois à émettre le sweep et à enregistrer le micro).
-- Les sorties master L/R attaquent le split habituel (ampli SUB + têtes).
+- Les sorties master des canaux A et B (L/R) attaquent le split habituel (ampli SUB + têtes).
 - **Baisser le volume avant la première mesure**, puis monter progressivement : le sweep est
   généré à **−14 dBFS** pour limiter le risque de saturation, mais reste un signal de mesure puissant.
 
@@ -67,15 +67,16 @@ py main.py
    de canaux ; le programme choisit automatiquement la ligne CQ-20B avec le plus de canaux,
    en privilégiant **ASIO** à nombre de canaux égal. Pour une mesure multicanal, les deux
    lignes doivent utiliser le même pilote et afficher **24 entrées / 24 sorties**.
-2. Choisir le **côté à régler** : Gauche (L), puis Droit (R) après avoir terminé le premier.
+2. Choisir le **canal à régler** : Canal A, puis Canal B après avoir terminé le premier.
+   **Correspondance :** Canal A = sortie L et Canal B = sortie R ; seul le libellé change, pas le routage.
 3. Ouvrir **les réglages avancés** pour vérifier les valeurs par défaut :
    - croisement : **90 Hz** ;
    - échantillonnage : **48000 Hz** ;
    - canal micro : **1** ;
-   - sortie L : **1**, sortie R : **2**.
+   - sortie canal A : **1**, sortie canal B : **2**.
 
    Avec le CQ-20B en **Multitrack**, un micro branché sur l'entrée physique **8** et le canal
-   stéréo USB dédié, utiliser : canal micro **8**, sortie L **21**, sortie R **22**.
+   stéréo USB dédié, utiliser : canal micro **8**, sortie canal A **21**, sortie canal B **22**.
 4. Placer le micro **au point d'écoute**, à hauteur d'oreille, loin des murs si possible.
 5. **Éteindre les SUB** et laisser les têtes allumées, puis cliquer sur
    **« 1. Mesurer les têtes »**. Attendre environ 5 secondes sans changer les réglages.
@@ -93,7 +94,7 @@ py main.py
    ```
 
 8. **Reporter le délai dans le DSP** de l'ampli ou des têtes concernées, puis choisir
-   l'autre côté et recommencer.
+   l'autre canal et recommencer.
 9. Après avoir reporté les délais, **refaire les mesures** : le délai restant doit être
    proche de 0 ms et la phase après correction proche de 0°.
 
@@ -109,11 +110,11 @@ ni changer le délai ou le gain entre ces deux mesures.
 
 Deux tests sont disponibles :
 
-- **Tête + SUB du côté** : allumer les têtes et le SUB du côté choisi. Commencer avec le
+- **Tête + SUB du canal** : allumer les têtes et le SUB du canal choisi. Commencer avec le
   SUB en **Normal**, mesurer, passer ce SUB sur **Invert**, puis mesurer à nouveau.
-- **SUB gauche + SUB droit** : éteindre les têtes et allumer les deux SUB. Commencer avec
-  les deux en **Normal**, mesurer, passer **uniquement le SUB droit** sur **Invert**, puis
-  mesurer à nouveau. Le sweep est alors envoyé simultanément sur les sorties L et R.
+- **SUB Canal A + SUB Canal B** : éteindre les têtes et allumer les deux SUB. Commencer avec
+  les deux en **Normal**, mesurer, passer **uniquement le SUB Canal B** sur **Invert**, puis
+  mesurer à nouveau. Le sweep est alors envoyé simultanément sur les sorties des canaux A et B (L/R).
 
 Le programme compare le niveau relatif dans la bande du croisement. Le réglage qui produit
 le niveau le plus élevé est recommandé, car une opposition de phase provoque une annulation.
@@ -126,13 +127,13 @@ polarité et le délai, pas encore sur une correction de phase par FIR.
 
 ### Comparaison des têtes entre elles
 
-Le bouton **« 5. Comparer les têtes G / D (SUB éteints) »** compare les deux mesures de têtes
+Le bouton **« 5. Comparer les canaux A / B (SUB éteints) »** compare les deux mesures de têtes
 déjà enregistrées, sans utiliser les SUB :
 
 1. Placer le micro au centre de la zone d’écoute et **éteindre les SUB**.
-2. Choisir **Gauche (L)** et cliquer sur **« 1. Mesurer les têtes »**, sans mesurer les SUB.
-3. Choisir **Droit (R)** et refaire **« 1. Mesurer les têtes »**.
-4. Cliquer sur **« 5. Comparer les têtes G / D »**. Le programme désigne la tête à retarder.
+2. Choisir **Canal A** et cliquer sur **« 1. Mesurer les têtes »**, sans mesurer les SUB.
+3. Choisir **Canal B** et refaire **« 1. Mesurer les têtes »**.
+4. Cliquer sur **« 5. Comparer les canaux A / B »**. Le programme désigne la tête à retarder.
 
 Cette comparaison utilise la bande **300 Hz–5 kHz** et affiche la phase à **1 kHz**, adaptée aux
 têtes. Après avoir appliqué le délai indiqué dans le DSP, refaire les deux mesures pour vérifier
@@ -143,14 +144,14 @@ que l’écart restant est proche de zéro. Ce réglage peut précéder le calag
 Le bouton **« 6. Assistant 4 enceintes… »** ouvre un protocole indépendant, sans modifier le
 calage tête + SUB ni la comparaison des têtes. Il guide quatre mesures dans l'ordre :
 
-1. **Tête gauche** avec la **Sortie L** ;
-2. **Tête droite** avec la **Sortie R** ;
-3. **SUB gauche** avec la **Sortie L** ;
-4. **SUB droit** avec la **Sortie R**.
+1. **Tête Canal A** avec la **Sortie canal A** ;
+2. **Tête Canal B** avec la **Sortie canal B** ;
+3. **SUB Canal A** avec la **Sortie canal A** ;
+4. **SUB Canal B** avec la **Sortie canal B**.
 
 Une seule enceinte doit jouer à la fois. Avec des SUB recevant le même signal mono, couper
-physiquement celui qui n'est pas mesuré. Le routage de la console doit permettre à chaque sortie
-L/R de faire jouer l'enceinte indiquée.
+physiquement celui qui n'est pas mesuré. Le routage de la console doit permettre à chaque canal
+A/B de faire jouer l'enceinte indiquée.
 
 Le bouton **« 5. Calculer tous les délais »** de l'assistant prend automatiquement **l'enceinte
 dont le son direct arrive en dernier** comme référence à **0 ms**. Il affiche ensuite un délai
